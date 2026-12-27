@@ -1,0 +1,37 @@
+name: Lead Command eligibility fixture review
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/lead-command-eligibility-review.yml'
+      - 'middleware.ts'
+      - 'src/lib/eligibility-*.ts'
+      - 'src/app/api/lead-eligibility/**'
+      - 'tests/lead-command-eligibility*'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: ghost_lead_command_eligibility_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:5432/ghost_lead_command_eligibility_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit --incremental false
+      - run: npx tsx --test tests/lead-command-eligibility.test.ts src/lib/public-service.test.ts src/lib/sendgrid-suppression.test.ts src/lib/waitlist-qualification.test.ts
+      - run: npx prisma db push --skip-generate
+      - run: npx tsx tests/lead-command-eligibility.integration.ts
