@@ -38,3 +38,12 @@ test("normalization and fail-closed output", ()=>{
   assert.equal(result({...v,priorReply:true}).status,"match_in_lead_command");
   assert.throws(()=>result({} as Flags));
 });
+
+import {sourceDiagnostic} from "../src/lib/eligibility-diagnostic";
+test("source diagnostics emit only allowlisted categories, never exception data",()=>{
+  assert.equal(sourceDiagnostic({code:"P2010",meta:{code:"42P01",message:"fixture secret"},message:"fixture SQL"}),"P2010/42P01");
+  assert.equal(sourceDiagnostic({errorCode:"P1001",message:"fixture secret"}),"P1001");
+  assert.equal(sourceDiagnostic({message:"workspace missing"}),"workspace-missing");
+  assert.equal(sourceDiagnostic({code:"PRIVATE",message:"fixture secret"}),"unknown-source-error");
+  assert.equal(sourceDiagnostic({code:"P2010",meta:{code:"fixture secret"}}),"P2010");
+});
