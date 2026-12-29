@@ -13,3 +13,22 @@ export function sourceDiagnostic(error: unknown) {
   }
   return "unknown-source-error";
 }
+
+// Exact static schema dependencies only; never inspect or emit customer rows.
+export const requiredSchema = {
+  Workspace:["id","slug"], Company:["id","workspaceId","name","domain","website"],
+  Contact:["id","workspaceId","companyId","email","phone"],
+  Lead:["id","workspaceId","companyId","contactId","companyName"],
+  Reply:["classification","workspaceId","leadId","from"],
+  InboundConversation:["id","workspaceId","leadId","contactId","companyId"],
+  OutreachQueueItem:["workspaceId","leadId","status","sentAt"],
+  SequenceStep:["workspaceId","leadId","status","sentAt"],
+  SuppressionRecord:["workspaceId","type","value"],
+  InboundMessage:["conversationId","classification"],
+  Interaction:["leadId","contactId","direction"],
+  WaitlistSubmission:["workspaceId","email"]
+} as const;
+export function missingSchemaColumns(rows: {table_name:string;column_name:string}[]) {
+  const available = new Set(rows.map(row => row.table_name + "." + row.column_name));
+  return Object.entries(requiredSchema).flatMap(([table,columns])=>columns.map(column=>table+"."+column)).filter(key=>!available.has(key));
+}

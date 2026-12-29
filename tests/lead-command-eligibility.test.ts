@@ -47,3 +47,10 @@ test("source diagnostics emit only allowlisted categories, never exception data"
   assert.equal(sourceDiagnostic({code:"PRIVATE",message:"fixture secret"}),"unknown-source-error");
   assert.equal(sourceDiagnostic({code:"P2010",meta:{code:"fixture secret"}}),"P2010");
 });
+
+import {missingSchemaColumns,requiredSchema} from "../src/lib/eligibility-diagnostic";
+test("schema diagnostic lists only static missing dependencies and excludes unknown metadata",()=>{
+  const rows=Object.entries(requiredSchema).flatMap(([table_name,columns])=>columns.map(column_name=>({table_name,column_name})));
+  assert.deepEqual(missingSchemaColumns(rows),[]);
+  assert.deepEqual(missingSchemaColumns([...rows.filter(r=>!(r.table_name==="InboundConversation" && r.column_name==="companyId")),{table_name:"fixture secret",column_name:"fixture secret"}]),["InboundConversation.companyId"]);
+});
