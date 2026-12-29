@@ -187,3 +187,7 @@ npm run db:generate
 npm run db:push
 npm run db:seed
 ```
+
+### Private automation eligibility review
+
+The exact `POST /api/lead-eligibility/check` handler is a Ghost-workspace-only, read-only duplicate, contact-history and suppression check. It requires a separately provisioned hash-configured credential; unset or invalid credentials fail closed. The existing operator credential is not accepted. Results include Boolean source facts only and never authorize outreach. A no-match is not clearance: an independent Core check, legacy/provider history and exclusion checks are still required. Fixture CI uses disposable PostgreSQL; no live credential or records are used.

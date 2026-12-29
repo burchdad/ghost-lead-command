@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLeadCommandAccessKey, hashLeadCommandAccessKey, LEAD_COMMAND_ACCESS_COOKIE } from "@/lib/access";
 
+import { ELIGIBILITY_PATH, hasEligibilityCredential } from "@/lib/eligibility-access";
+
 const PUBLIC_FILE = /\.(.*)$/;
 
 function isAllowedPath(pathname: string) {
@@ -38,6 +40,8 @@ function isAllowedPath(pathname: string) {
 }
 
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === ELIGIBILITY_PATH) return NextResponse.next();
+  if (await hasEligibilityCredential(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const accessKey = getLeadCommandAccessKey();
   if (!accessKey || isAllowedPath(request.nextUrl.pathname)) {
     return NextResponse.next();
